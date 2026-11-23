@@ -261,7 +261,8 @@
               <input id="newProdSupplier" type="text" required list="repsDatalist" placeholder="اسم المندوب المسؤول *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-[#C8102E] outline-none" />
               <select id="newProdUnit" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:border-[#C8102E] outline-none">
                 <option value="صندوق">صندوق</option>
-                <option value="حبة">حبة</option>
+<option value="حبة">حبة</option>
+<option value="علبة">علبة</option>
               </select>
               <input id="newProdBoxQty" type="number" min="0" step="any" placeholder="كمية الصندوق (مثلاً 24)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-[#C8102E] outline-none" />
               <button type="submit" class="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#9E0B23] text-white text-sm font-bold transition shadow-sm">
@@ -432,7 +433,7 @@
       measurementId: "G-KWF1F339PC"
     };
 
-    const UNITS = ['صندوق', 'حبة'];
+    const UNITS = ['صندوق', 'حبة', 'علبة'];
     const PAGE_SIZE = 40;
 
     const STORAGE_KEYS = {
@@ -551,7 +552,9 @@
         setTimeout(() => toast.remove(), 250);
       }, 2200);
     }
-
+    function normalizeUnit(u) {
+  return UNITS.includes(u) ? u : 'صندوق';
+}
     function escapeHTML(str = '') {
       return String(str)
         .replaceAll('&', '&amp;')
@@ -609,7 +612,7 @@
           if (Array.isArray(data.cart)) {
             state.cart = data.cart.map((item) => ({
               ...item,
-              unit: item.unit === 'حبة' ? 'حبة' : 'صندوق'
+             unit: normalizeUnit(item.unit)
             }));
             localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
             syncRepsUI();
@@ -727,7 +730,7 @@
       const name = String(data.name || data.productName || 'منتج بدون اسم').trim();
       const barcode = String(data.barcode || '').trim();
       const supplier = String(data.supplier || data.repName || data.category || 'غير مخصص لمندوب').trim();
-      const unit = data.unit === 'حبة' ? 'حبة' : 'صندوق';
+      const unit = normalizeUnit(data.unit);
       const rawBox = data.boxQty ?? data.box_qty ?? data.packQty ?? '';
       const note = String(data.note || '').trim();
 
@@ -910,9 +913,15 @@
       els.emptyCatalogState.classList.add('hidden');
       els.productsGrid.innerHTML = visibleItems
         .map((prod) => {
-          const normalizedUnit = prod.unit === 'حبة' ? 'حبة' : 'صندوق';
+          const normalizedUnit = ['صندوق', 'حبة', 'علبة'].includes(prod.unit) ? prod.unit : 'صندوق';
           const inCartQty = cartQtyMap.get(prod.id) || 0;
           const inCart = inCartQty > 0;
+          const unitBadgeClasses =
+            normalizedUnit === 'حبة'
+              ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
+              : normalizedUnit === 'علبة'
+                ? 'bg-sky-50 text-sky-800 border-sky-300 hover:bg-sky-100'
+                : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200';
 
           return `
             <article class="bg-white rounded-2xl border ${inCart ? 'border-[#C8102E] ring-1 ring-[#C8102E]/20' : 'border-slate-200'} p-3.5 shadow-2xs hover:shadow-md transition flex flex-col justify-between gap-2.5">
@@ -922,12 +931,8 @@
                   <button
                     type="button"
                     data-toggle-unit-id="${escapeHTML(prod.id)}"
-                    class="card-unit-toggle-btn shrink-0 text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg border transition cursor-pointer ${
-                      normalizedUnit === 'حبة'
-                        ? 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100'
-                        : 'bg-slate-100 text-slate-800 border-slate-300 hover:bg-slate-200'
-                    }"
-                    title="اضغط للتبديل بين صندوق وحبة"
+                    class="card-unit-toggle-btn shrink-0 text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg border transition cursor-pointer ${unitBadgeClasses}"
+                    title="اضغط للتبديل بين صندوق وحبة وعلبة"
                   >
                     ${escapeHTML(normalizedUnit)} ⇄
                   </button>
@@ -979,7 +984,9 @@
       const prod = state.products.find((p) => p.id === prodId);
       if (!prod) return;
 
-      const nextUnit = prod.unit === 'حبة' ? 'صندوق' : 'حبة';
+      const unitOrder = ['صندوق', 'حبة', 'علبة'];
+      const currentUnit = unitOrder.includes(prod.unit) ? prod.unit : 'صندوق';
+      const nextUnit = unitOrder[(unitOrder.indexOf(currentUnit) + 1) % unitOrder.length];
       prod.unit = nextUnit;
 
       const cartItem = state.cart.find((c) => c.id === prodId);
@@ -1012,7 +1019,7 @@
           name: product.name,
           barcode: product.barcode || '',
           supplier: product.supplier || 'مورد عام',
-          unit: product.unit === 'حبة' ? 'حبة' : 'صندوق',
+          unit: normalizeUnit(product.unit),
           qty: 1,
           boxQty: product.boxQty ? String(product.boxQty) : '',
           note: product.note || ''
@@ -1233,7 +1240,7 @@
       els.assignProdId.value = product.id;
       els.assignProdTitle.textContent = product.name;
       els.assignRepNameInput.value = (product.supplier === 'غير مخصص لمندوب' || product.supplier === 'مورد عام') ? '' : product.supplier;
-      els.assignUnitInput.value = product.unit === 'حبة' ? 'حبة' : 'صندوق';
+      els.assignUnitInput.value = normalizeUnit(product.unit);
       els.assignBoxQtyInput.value = product.boxQty || '';
       els.assignRepModal.classList.remove('hidden');
       els.assignRepNameInput.focus();
@@ -1243,7 +1250,7 @@
       e.preventDefault();
       const prodId = els.assignProdId.value;
       const newSupplier = els.assignRepNameInput.value.trim();
-      const newUnit = els.assignUnitInput.value === 'حبة' ? 'حبة' : 'صندوق';
+      const newUnit = normalizeUnit(els.assignUnitInput.value);
       const newBoxQty = els.assignBoxQtyInput.value.trim();
       if (!prodId || !newSupplier) return;
 
@@ -1289,7 +1296,7 @@
       const name = els.newProdName.value.trim();
       const barcode = els.newProdBarcode.value.trim();
       const supplier = els.newProdSupplier.value.trim();
-      const unit = els.newProdUnit.value === 'حبة' ? 'حبة' : 'صندوق';
+      const unit = normalizeUnit(els.newProdUnit.value);
       const boxQty = els.newProdBoxQty.value.trim();
       if (!name || !supplier) return;
 
@@ -1393,7 +1400,7 @@
         if (unitSel) {
           const item = state.cart.find((i) => i.id === unitSel.getAttribute('data-unit-id'));
           if (item) {
-            item.unit = unitSel.value === 'حبة' ? 'حبة' : 'صندوق';
+            item.unit = normalizeUnit(unitSel.value);
             saveLocalData(true);
             updateWhatsappMessage();
             applyFiltersAndRender();
