@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Stop&Shop - نظام طلبيات المندوبين</title>
+  <meta name="theme-color" content="#C8102E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Stop&Shop طلبيات" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -68,6 +75,14 @@
         </button>
 
         <button
+          id="openHistoryModalBtn"
+          type="button"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-white/15 transition"
+        >
+          <span>📜 سجل الطلبيات</span>
+        </button>
+
+        <button
           id="openFirebaseModalBtn"
           type="button"
           class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#C8102E] hover:bg-[#9E0B23] text-white transition shadow-sm"
@@ -110,7 +125,7 @@
                 id="quickRepSelect"
                 class="w-full px-3 py-2 rounded-lg bg-[#1F2937] border border-white/20 text-white text-xs sm:text-sm font-bold outline-none focus:border-[#C8102E]"
               >
-                <option value="ALL">-- جميع الأصناف في السلة --</option>
+                <option value="ALL">-- جميع المندوبين في السلة --</option>
               </select>
             </div>
 
@@ -125,7 +140,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div id="singleRepInputsBox" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label for="activeSupplierInput" class="block text-[11px] text-gray-300 mb-1">اسم المندوب / الشركة</label>
                 <input
@@ -165,35 +180,18 @@
               <p class="text-xs text-slate-500">اختر المندوب من الكتالوج وحدد كميات بضاعته مباشرة.</p>
             </div>
 
-            <div class="pt-3 border-t border-slate-200 space-y-2">
+            <!-- قسم معاينة وإرسال رسائل واتساب مفصولة حسب المندوب -->
+            <div class="pt-3 border-t border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
-                <label for="whatsappPreview" class="text-xs font-extrabold text-[#111827]">معاينة رسالة واتساب المندوب</label>
-                <span class="text-[11px] font-bold text-[#C8102E]">تحديث تلقائي</span>
+                <span class="text-xs font-extrabold text-[#111827]">معاينة رسائل واتساب المندوبين</span>
+                <span id="repsMessagesBadge" class="text-[11px] font-bold text-[#C8102E]">تحديث تلقائي</span>
               </div>
-              <textarea
-                id="whatsappPreview"
-                rows="7"
-                readonly
-                class="w-full p-3 rounded-xl bg-slate-900 text-emerald-100 font-mono text-xs leading-relaxed border border-slate-800 outline-none resize-none"
-              ></textarea>
-            </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button
-                id="sendWhatsappBtn"
-                type="button"
-                class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-45 disabled:pointer-events-none"
-              >
-                <span>📲 إرسال للمندوب واتساب</span>
-              </button>
-
-              <button
-                id="copyMessageBtn"
-                type="button"
-                class="w-full py-3 px-4 rounded-xl bg-[#111827] hover:bg-[#1F2937] active:scale-[0.99] text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-45 disabled:pointer-events-none"
-              >
-                <span>📋 نسخ الطلبية</span>
-              </button>
+              <div id="whatsappMessagesContainer" class="space-y-3">
+                <div class="p-3 rounded-xl bg-slate-900 text-emerald-100/70 font-mono text-xs border border-slate-800">
+                  أضف منتجات إلى الطلبية لتوليد رسالة واتساب مخصصة لكل مندوب...
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -261,8 +259,8 @@
               <input id="newProdSupplier" type="text" required list="repsDatalist" placeholder="اسم المندوب المسؤول *" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-[#C8102E] outline-none" />
               <select id="newProdUnit" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:border-[#C8102E] outline-none">
                 <option value="صندوق">صندوق</option>
-<option value="حبة">حبة</option>
-<option value="علبة">علبة</option>
+                <option value="حبة">حبة</option>
+                <option value="علبة">علبة</option>
               </select>
               <input id="newProdBoxQty" type="number" min="0" step="any" placeholder="كمية الصندوق (مثلاً 24)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:border-[#C8102E] outline-none" />
               <button type="submit" class="px-4 py-2 rounded-xl bg-[#C8102E] hover:bg-[#9E0B23] text-white text-sm font-bold transition shadow-sm">
@@ -339,6 +337,7 @@
             <select id="assignUnitInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white outline-none">
               <option value="صندوق">صندوق</option>
               <option value="حبة">حبة</option>
+              <option value="علبة">علبة</option>
             </select>
           </div>
           <div>
@@ -407,6 +406,34 @@
     </div>
   </div>
 
+  <!-- نافذة سجل الطلبيات المرسلة حسب المندوب -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="bg-[#111827] text-white px-5 py-4 flex items-center justify-between border-b border-white/10 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">سجل الطلبيات المرسلة حسب المندوب</h3>
+          <p class="text-xs text-gray-400">استعرض الطلبيات السابقة لأي مندوب، علّم النواقص، أو أعد تحميلها</p>
+        </div>
+        <button id="closeHistoryModalBtn" type="button" class="text-gray-400 hover:text-white text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+          <label for="historyRepFilter" class="text-xs font-bold text-slate-700 shrink-0">تصفية بالمندوب:</label>
+          <select
+            id="historyRepFilter"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-[#111827] outline-none focus:border-[#C8102E]"
+          >
+            <option value="ALL">جميع المندوبين</option>
+          </select>
+        </div>
+        <span id="historyCountLabel" class="text-xs font-bold text-slate-600">0 طلبية</span>
+      </div>
+
+      <div id="historyOrdersList" class="p-4 space-y-3 overflow-y-auto flex-1"></div>
+    </div>
+  </div>
+
   <div id="toastContainer" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script type="module">
@@ -417,6 +444,7 @@
       getDocs,
       setDoc,
       updateDoc,
+      deleteDoc,
       onSnapshot,
       doc,
       query,
@@ -442,7 +470,8 @@
       REPS: 'stopshop_reps_directory_v1',
       SUPPLIER_NAME: 'stopshop_active_supplier_v1',
       SUPPLIER_PHONE: 'stopshop_supplier_phone_v1',
-      ORDER_NOTE: 'stopshop_order_general_note_v1'
+      ORDER_NOTE: 'stopshop_order_general_note_v1',
+      SENT_ORDERS: 'stopshop_sent_orders_history_v1'
     };
 
     const state = {
@@ -454,6 +483,7 @@
       searchQuery: '',
       cart: [],
       reps: [],
+      sentOrders: [],
       activeSupplier: '',
       supplierPhone: '',
       orderGeneralNote: '',
@@ -484,6 +514,13 @@
       fbMessagingSenderId: document.getElementById('fbMessagingSenderId'),
       fbAppId: document.getElementById('fbAppId'),
       fbCollectionName: document.getElementById('fbCollectionName'),
+
+      openHistoryModalBtn: document.getElementById('openHistoryModalBtn'),
+      historyModal: document.getElementById('historyModal'),
+      closeHistoryModalBtn: document.getElementById('closeHistoryModalBtn'),
+      historyRepFilter: document.getElementById('historyRepFilter'),
+      historyCountLabel: document.getElementById('historyCountLabel'),
+      historyOrdersList: document.getElementById('historyOrdersList'),
 
       openRepsModalBtn: document.getElementById('openRepsModalBtn'),
       repsModal: document.getElementById('repsModal'),
@@ -525,15 +562,15 @@
       quickRepSelect: document.getElementById('quickRepSelect'),
       cartItemsCount: document.getElementById('cartItemsCount'),
       cartTotalQty: document.getElementById('cartTotalQty'),
+      singleRepInputsBox: document.getElementById('singleRepInputsBox'),
       activeSupplierInput: document.getElementById('activeSupplierInput'),
       supplierPhoneInput: document.getElementById('supplierPhoneInput'),
       orderGeneralNoteInput: document.getElementById('orderGeneralNoteInput'),
       cartItemsContainer: document.getElementById('cartItemsContainer'),
       emptyCartState: document.getElementById('emptyCartState'),
       clearCartBtn: document.getElementById('clearCartBtn'),
-      whatsappPreview: document.getElementById('whatsappPreview'),
-      sendWhatsappBtn: document.getElementById('sendWhatsappBtn'),
-      copyMessageBtn: document.getElementById('copyMessageBtn'),
+      repsMessagesBadge: document.getElementById('repsMessagesBadge'),
+      whatsappMessagesContainer: document.getElementById('whatsappMessagesContainer'),
       toastContainer: document.getElementById('toastContainer')
     };
 
@@ -552,9 +589,11 @@
         setTimeout(() => toast.remove(), 250);
       }, 2200);
     }
+
     function normalizeUnit(u) {
-  return UNITS.includes(u) ? u : 'صندوق';
-}
+      return UNITS.includes(u) ? u : 'صندوق';
+    }
+
     function escapeHTML(str = '') {
       return String(str)
         .replaceAll('&', '&amp;')
@@ -612,7 +651,7 @@
           if (Array.isArray(data.cart)) {
             state.cart = data.cart.map((item) => ({
               ...item,
-             unit: normalizeUnit(item.unit)
+              unit: normalizeUnit(item.unit)
             }));
             localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
             syncRepsUI();
@@ -638,7 +677,7 @@
             localStorage.setItem(STORAGE_KEYS.ORDER_NOTE, state.orderGeneralNote);
           }
 
-          updateWhatsappMessage();
+          renderWhatsappMessages();
         } finally {
           state.isApplyingRemoteSync = false;
         }
@@ -665,7 +704,7 @@
           if (Array.isArray(parsed)) {
             state.cart = parsed.map((item) => ({
               ...item,
-              unit: item.unit === 'حبة' ? 'حبة' : 'صندوق'
+              unit: normalizeUnit(item.unit)
             }));
           }
         }
@@ -673,6 +712,11 @@
         if (rawReps) {
           const parsedReps = JSON.parse(rawReps);
           if (Array.isArray(parsedReps)) state.reps = parsedReps;
+        }
+        const rawSent = localStorage.getItem(STORAGE_KEYS.SENT_ORDERS);
+        if (rawSent) {
+          const parsedSent = JSON.parse(rawSent);
+          if (Array.isArray(parsedSent)) state.sentOrders = parsedSent;
         }
         state.activeSupplier = localStorage.getItem(STORAGE_KEYS.SUPPLIER_NAME) || '';
         state.supplierPhone = localStorage.getItem(STORAGE_KEYS.SUPPLIER_PHONE) || '';
@@ -708,6 +752,10 @@
         state.supplierPhone = savedPhone;
         els.supplierPhoneInput.value = savedPhone;
         localStorage.setItem(STORAGE_KEYS.SUPPLIER_PHONE, savedPhone);
+      } else {
+        state.supplierPhone = '';
+        els.supplierPhoneInput.value = '';
+        localStorage.setItem(STORAGE_KEYS.SUPPLIER_PHONE, '');
       }
       pushLiveOrderToCloud();
       renderCart();
@@ -744,6 +792,24 @@
         note,
         _searchText: `${name} ${barcode} ${supplier}`.toLowerCase()
       };
+    }
+
+    async function loadSentOrdersHistory() {
+      if (state.isConnectedToFirebase && state.dbInstance) {
+        try {
+          const snap = await getDocs(collection(state.dbInstance, 'sent_orders'));
+          const cloudOrders = [];
+          snap.forEach((d) => cloudOrders.push({ id: d.id, ...d.data() }));
+          if (cloudOrders.length > 0) {
+            const map = new Map(state.sentOrders.map((o) => [o.id, o]));
+            cloudOrders.forEach((o) => map.set(o.id, o));
+            state.sentOrders = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            localStorage.setItem(STORAGE_KEYS.SENT_ORDERS, JSON.stringify(state.sentOrders.slice(0, 200)));
+          }
+        } catch (err) {
+          console.error('تعذر جلب سجل الطلبيات من Firestore:', err);
+        }
+      }
     }
 
     async function initFirebaseAndLoadProducts(savedConfigObj = null) {
@@ -804,6 +870,7 @@
         state.displayLimit = PAGE_SIZE;
         setConnectionStatus(true, `متصل (${state.collectionName})`);
         subscribeToLiveOrder();
+        await loadSentOrdersHistory();
         syncRepsUI();
         renderSupplierChips();
         applyFiltersAndRender();
@@ -838,7 +905,7 @@
 
       const currentVal = state.cartRepFilter;
       els.quickRepSelect.innerHTML = [
-        `<option value="ALL">-- جميع الأصناف في الطلبية (${state.cart.length}) --</option>`,
+        `<option value="ALL" ${currentVal === 'ALL' ? 'selected' : ''}>-- جميع المندوبين في السلة (${state.cart.length}) --</option>`,
         ...Array.from(cartSuppliers).map((sup) => {
           const count = state.cart.filter((i) => i.supplier === sup).length;
           return `<option value="${escapeHTML(sup)}" ${currentVal === sup ? 'selected' : ''}>👤 ${escapeHTML(sup)} (${count} صنف)</option>`;
@@ -913,7 +980,7 @@
       els.emptyCatalogState.classList.add('hidden');
       els.productsGrid.innerHTML = visibleItems
         .map((prod) => {
-          const normalizedUnit = ['صندوق', 'حبة', 'علبة'].includes(prod.unit) ? prod.unit : 'صندوق';
+          const normalizedUnit = normalizeUnit(prod.unit);
           const inCartQty = cartQtyMap.get(prod.id) || 0;
           const inCart = inCartQty > 0;
           const unitBadgeClasses =
@@ -984,9 +1051,8 @@
       const prod = state.products.find((p) => p.id === prodId);
       if (!prod) return;
 
-      const unitOrder = ['صندوق', 'حبة', 'علبة'];
-      const currentUnit = unitOrder.includes(prod.unit) ? prod.unit : 'صندوق';
-      const nextUnit = unitOrder[(unitOrder.indexOf(currentUnit) + 1) % unitOrder.length];
+      const currentUnit = normalizeUnit(prod.unit);
+      const nextUnit = UNITS[(UNITS.indexOf(currentUnit) + 1) % UNITS.length];
       prod.unit = nextUnit;
 
       const cartItem = state.cart.find((c) => c.id === prodId);
@@ -1009,6 +1075,7 @@
       }
     }
 
+    // إضافة صنف للسلة دون إخفاء باقي المندوبين إذا كان العرض على "الكل"
     function addProductToCart(product) {
       const existing = state.cart.find((item) => item.id === product.id);
       if (existing) {
@@ -1018,7 +1085,7 @@
           id: product.id,
           name: product.name,
           barcode: product.barcode || '',
-          supplier: product.supplier || 'مورد عام',
+          supplier: product.supplier || 'غير مخصص لمندوب',
           unit: normalizeUnit(product.unit),
           qty: 1,
           boxQty: product.boxQty ? String(product.boxQty) : '',
@@ -1026,8 +1093,9 @@
         });
       }
 
-      if (product.supplier && state.cartRepFilter === 'ALL') {
-        selectActiveRep(product.supplier);
+      // إذا كان المستخدم يفلتر السلة حالياً على مندوب آخر، نعرض السلة كاملة حتى لا يختفي الصنف الجديد
+      if (state.cartRepFilter !== 'ALL' && state.cartRepFilter !== product.supplier) {
+        state.cartRepFilter = 'ALL';
       }
 
       saveLocalData(true);
@@ -1063,20 +1131,22 @@
       els.cartItemsCount.textContent = itemsCount;
       els.cartTotalQty.textContent = formatNum(totalQty);
 
-      const hasItems = itemsCount > 0;
-      els.sendWhatsappBtn.disabled = !hasItems;
-      els.copyMessageBtn.disabled = !hasItems;
+      // إظهار حقول اسم ورقم المندوب فقط عند اختيار مندوب واحد محدد
+      const isSingleRep = state.cartRepFilter !== 'ALL';
+      els.singleRepInputsBox.classList.toggle('hidden', !isSingleRep);
 
+      const hasItems = itemsCount > 0;
       if (!hasItems) {
         els.cartItemsContainer.innerHTML = '';
         els.emptyCartState.classList.remove('hidden');
-        updateWhatsappMessage();
+        renderWhatsappMessages();
         return;
       }
 
       els.emptyCartState.classList.add('hidden');
       els.cartItemsContainer.innerHTML = visibleCart
         .map((item, idx) => {
+          const isBoxUnit = item.unit === 'صندوق';
           const unitOptions = UNITS.map(
             (u) => `<option value="${escapeHTML(u)}" ${item.unit === u ? 'selected' : ''}>${escapeHTML(u)}</option>`
           ).join('');
@@ -1089,7 +1159,7 @@
                     <span class="text-[#C8102E] ml-1">${idx + 1}.</span>
                     ${escapeHTML(item.name)}
                   </div>
-                  <span class="text-[10px] font-bold text-slate-500">👤 ${escapeHTML(item.supplier)}</span>
+                  <span class="inline-block mt-0.5 text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200/80 text-slate-700">👤 ${escapeHTML(item.supplier)}</span>
                 </div>
                 <button type="button" data-remove-id="${escapeHTML(item.id)}" class="remove-item-btn text-slate-400 hover:text-[#C8102E] text-xs font-bold px-1.5">✕</button>
               </div>
@@ -1106,11 +1176,13 @@
                 </select>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1">
-                  <label class="text-[11px] font-bold text-slate-500 shrink-0">الصندوق:</label>
-                  <input type="number" min="0" step="any" data-box-id="${escapeHTML(item.id)}" value="${escapeHTML(item.boxQty || '')}" placeholder="مثلاً 24" class="box-qty-input w-full text-xs font-bold text-[#111827] outline-none" />
-                </div>
+              <div class="grid grid-cols-1 ${isBoxUnit ? 'sm:grid-cols-2' : ''} gap-1.5">
+                ${isBoxUnit ? `
+                  <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1">
+                    <label class="text-[11px] font-bold text-slate-500 shrink-0">الصندوق:</label>
+                    <input type="number" min="0" step="any" data-box-id="${escapeHTML(item.id)}" value="${escapeHTML(item.boxQty || '')}" placeholder="مثلاً 24" class="box-qty-input w-full text-xs font-bold text-[#111827] outline-none" />
+                  </div>
+                ` : ''}
                 <input type="text" data-note-id="${escapeHTML(item.id)}" value="${escapeHTML(item.note)}" placeholder="ملاحظة للصنف..." class="note-input w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 outline-none" />
               </div>
             </div>
@@ -1118,81 +1190,371 @@
         })
         .join('');
 
-      updateWhatsappMessage();
+      renderWhatsappMessages();
     }
 
-    function buildConsolidatedWhatsappMessage() {
+    // تجميع الأصناف حسب كل مندوب وتوليد رسالة مستقلة ومرتبة بأسطر جديدة لكل مندوب
+    function getGroupedWhatsappMessages() {
       const visibleCart = getVisibleCartItems();
-      if (visibleCart.length === 0) {
-        return 'أضف منتجات إلى الطلبية لتوليد رسالة واتساب مجمّعة...';
-      }
+      if (visibleCart.length === 0) return [];
 
       const now = new Date();
       const formattedDate = now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' });
-      const supplierTitle = (state.activeSupplier || '').trim() || (state.cartRepFilter !== 'ALL' ? state.cartRepFilter : 'مندوب');
-
-      const itemLines = visibleCart.map((item, index) => {
-        const qtyNum = Number(item.qty) || 0;
-        const boxNum = parseFloat(item.boxQty);
-        const hasBox = !isNaN(boxNum) && boxNum > 0;
-
-        let boxPart = '';
-        if (hasBox) {
-          const totalPieces = formatNum(qtyNum * boxNum);
-          boxPart = ` [الصندوق: ${formatNum(boxNum)} | الإجمالي: ${totalPieces} قطعة]`;
-        }
-
-        const cleanNote = (item.note || '').trim();
-        const notePart = cleanNote ? ` (ملاحظة: ${cleanNote})` : '';
-        return `${index + 1}. *${item.name}* — الكمية: *${formatNum(qtyNum)} ${item.unit || ''}*${boxPart}${notePart}`;
-      });
-
-      const totalQty = visibleCart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
       const generalNote = (state.orderGeneralNote || '').trim();
 
-      const lines = [
-        '📦 *طلبية جديدة - Stop&Shop*',
-        `📅 التاريخ: ${formattedDate}`,
-        `👤 المندوب: ${supplierTitle}`,
-        '',
-        ...itemLines,
-        '',
-        `📊 *عدد الأصناف:* ${visibleCart.length} | *إجمالي الكميات:* ${formatNum(totalQty)}`
-      ];
+      // تجميع الأصناف حسب اسم المندوب
+      const groupsMap = new Map();
+      visibleCart.forEach((item) => {
+        const repKey = (item.supplier || 'غير مخصص لمندوب').trim();
+        if (!groupsMap.has(repKey)) {
+          groupsMap.set(repKey, []);
+        }
+        groupsMap.get(repKey).push(item);
+      });
 
-      if (generalNote) lines.push(`📝 *ملاحظة:* ${generalNote}`);
-      lines.push('يرجى تأكيد التوفر وموعد التسليم، شكراً لكم.');
-      return lines.join('\n');
+      const result = [];
+      groupsMap.forEach((items, repKey) => {
+        // إذا كان العرض لمندوب محدد وتم تعديل اسمه في الحقل العلوي نستخدم الاسم المعدل
+        const displayRepName = (state.cartRepFilter !== 'ALL' && (state.activeSupplier || '').trim())
+          ? state.activeSupplier.trim()
+          : repKey;
+
+        const phone = (state.cartRepFilter !== 'ALL' && (state.supplierPhone || '').trim())
+          ? state.supplierPhone.replace(/\D/g, '')
+          : getRepPhoneByName(repKey);
+
+        const itemLines = items.map((item, index) => {
+          const qtyNum = Number(item.qty) || 0;
+          const boxNum = parseFloat(item.boxQty);
+          const hasBox = item.unit === 'صندوق' && !isNaN(boxNum) && boxNum > 0;
+
+          let boxPart = '';
+          if (hasBox) {
+            const totalPieces = formatNum(qtyNum * boxNum);
+            boxPart = ` [الصندوق: ${formatNum(boxNum)} | الإجمالي: ${totalPieces} قطعة]`;
+          }
+
+          const cleanNote = (item.note || '').trim();
+          const notePart = cleanNote ? ` (ملاحظة: ${cleanNote})` : '';
+          return `${index + 1}. *${item.name}* — الكمية: *${formatNum(qtyNum)} ${item.unit || ''}*${boxPart}${notePart}`;
+        });
+
+        const totalQty = items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+
+        const lines = [
+          '📦 *طلبية جديدة - Stop&Shop*',
+          `📅 التاريخ: ${formattedDate}`,
+          `👤 المندوب: *${displayRepName}*`,
+          '',
+          ...itemLines,
+          '',
+          `📊 *عدد الأصناف:* ${items.length} | *إجمالي الكميات:* ${formatNum(totalQty)}`
+        ];
+
+        if (generalNote) lines.push(`📝 *ملاحظة:* ${generalNote}`);
+        lines.push('يرجى تأكيد التوفر وموعد التسليم، شكراً لكم.');
+
+        result.push({
+          repKey,
+          repName: displayRepName,
+          phone,
+          items,
+          itemsCount: items.length,
+          totalQty,
+          message: lines.join('\n')
+        });
+      });
+
+      return result;
     }
 
-    function updateWhatsappMessage() {
-      els.whatsappPreview.value = buildConsolidatedWhatsappMessage();
+    function renderWhatsappMessages() {
+      const groups = getGroupedWhatsappMessages();
+
+      if (groups.length === 0) {
+        els.repsMessagesBadge.textContent = 'تحديث تلقائي';
+        els.whatsappMessagesContainer.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-900 text-emerald-100/70 font-mono text-xs border border-slate-800">
+            أضف منتجات إلى الطلبية لتوليد رسالة واتساب مخصصة لكل مندوب...
+          </div>
+        `;
+        return;
+      }
+
+      els.repsMessagesBadge.textContent = groups.length > 1
+        ? `${groups.length} مندوبين (رسائل منفصلة)`
+        : 'مندوب واحد';
+
+      els.whatsappMessagesContainer.innerHTML = groups
+        .map((grp) => `
+          <div class="rounded-2xl border border-slate-300 bg-slate-50 p-3 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#C8102E] text-white text-xs font-extrabold">
+                  👤 ${escapeHTML(grp.repName)}
+                </span>
+                <span class="text-[11px] font-bold text-slate-600">
+                  (${grp.itemsCount} صنف • إجمالي: ${formatNum(grp.totalQty)})
+                </span>
+              </div>
+              ${grp.phone
+                ? `<span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded" dir="ltr">${escapeHTML(grp.phone)}</span>`
+                : `<span class="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">بدون رقم محفوظ</span>`
+              }
+            </div>
+
+            <textarea
+              rows="7"
+              readonly
+              class="w-full p-3 rounded-xl bg-slate-900 text-emerald-100 font-mono text-xs leading-relaxed border border-slate-800 outline-none resize-none whitespace-pre-wrap"
+            >${escapeHTML(grp.message)}</textarea>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                data-send-rep-key="${escapeHTML(grp.repKey)}"
+                class="send-rep-wa-btn py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5"
+              >
+                <span>📲 إرسال لـ ${escapeHTML(grp.repName)}</span>
+              </button>
+
+              <button
+                type="button"
+                data-copy-rep-key="${escapeHTML(grp.repKey)}"
+                class="copy-rep-wa-btn py-2.5 px-3 rounded-xl bg-[#111827] hover:bg-[#1F2937] active:scale-[0.99] text-white font-extrabold text-xs shadow-sm transition flex items-center justify-center gap-1.5"
+              >
+                <span>📋 نسخ الرسالة</span>
+              </button>
+            </div>
+          </div>
+        `)
+        .join('');
     }
 
-    function sendViaWhatsapp() {
-      const visibleCart = getVisibleCartItems();
-      if (visibleCart.length === 0) return;
-      const messageText = buildConsolidatedWhatsappMessage();
-      const encodedText = encodeURIComponent(messageText);
-      const rawPhone = (els.supplierPhoneInput.value || '').replace(/\D/g, '');
+    async function saveSentOrderRecord(groupObj) {
+      const itemsToArchive = groupObj.items || [];
+      if (itemsToArchive.length === 0) return false;
+
+      const repName = groupObj.repName || groupObj.repKey || 'غير مخصص لمندوب';
+      const phone = String(groupObj.phone || '').replace(/\D/g, '');
+      const now = new Date();
+      const orderId = `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      const record = {
+        id: orderId,
+        repName,
+        phone,
+        generalNote: (state.orderGeneralNote || '').trim(),
+        items: itemsToArchive.map((i) => ({ ...i })),
+        itemsCount: itemsToArchive.length,
+        totalQty: itemsToArchive.reduce((sum, item) => sum + (Number(item.qty) || 0), 0),
+        message: groupObj.message,
+        createdAt: now.getTime(),
+        dateLabel: now.toLocaleDateString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+        timeLabel: now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      state.sentOrders.unshift(record);
+      try {
+        localStorage.setItem(STORAGE_KEYS.SENT_ORDERS, JSON.stringify(state.sentOrders.slice(0, 200)));
+      } catch (e) {
+        console.error(e);
+      }
+
+      if (state.isConnectedToFirebase && state.dbInstance) {
+        try {
+          await setDoc(doc(state.dbInstance, 'sent_orders', orderId), record);
+        } catch (err) {
+          console.error('تعذر حفظ الطلبية في Firestore:', err);
+          showToast('حُفظت محلياً؛ تحقق من صلاحيات sent_orders في Firestore', 'info');
+          return true;
+        }
+      }
+
+      showToast(`تم حفظ طلبية "${repName}" وترحيلها للسجل`, 'success');
+      return true;
+    }
+
+    async function sendRepWhatsappByKey(repKey) {
+      const groups = getGroupedWhatsappMessages();
+      const targetGroup = groups.find((g) => g.repKey === repKey);
+      if (!targetGroup) return;
+
+      await saveSentOrderRecord(targetGroup);
+
+      // حذف أصناف هذا المندوب فقط من السلة والإبقاء على باقي المندوبين
+      const sentIds = new Set(targetGroup.items.map((i) => i.id));
+      state.cart = state.cart.filter((i) => !sentIds.has(i.id));
+
+      if (state.cartRepFilter === repKey) {
+        state.cartRepFilter = 'ALL';
+      }
+
+      saveLocalData(true);
+      syncRepsUI();
+      renderCart();
+      applyFiltersAndRender();
+
+      const encodedText = encodeURIComponent(targetGroup.message);
+      const rawPhone = String(targetGroup.phone || '').replace(/\D/g, '');
       const waUrl = rawPhone ? `https://wa.me/${rawPhone}?text=${encodedText}` : `https://wa.me/?text=${encodedText}`;
       window.open(waUrl, '_blank', 'noopener,noreferrer');
     }
 
-    function copyWhatsappMessage() {
-      if (getVisibleCartItems().length === 0) return;
+    function copyRepWhatsappByKey(repKey) {
+      const groups = getGroupedWhatsappMessages();
+      const targetGroup = groups.find((g) => g.repKey === repKey);
+      if (!targetGroup) return;
+
       const temp = document.createElement('textarea');
-      temp.value = buildConsolidatedWhatsappMessage();
+      temp.value = targetGroup.message;
       temp.style.position = 'fixed';
       temp.style.top = '-9999px';
       document.body.appendChild(temp);
       temp.select();
       try {
         document.execCommand('copy');
-        showToast('تم نسخ رسالة الطلبية بنجاح!', 'success');
+        showToast(`تم نسخ رسالة المندوب "${targetGroup.repName}"!`, 'success');
       } finally {
         document.body.removeChild(temp);
       }
+    }
+
+    function renderHistoryModal() {
+      const repNames = new Set(getAllKnownReps());
+      state.sentOrders.forEach((o) => {
+        if (o.repName) repNames.add(o.repName);
+      });
+
+      const selectedRep = els.historyRepFilter.value || 'ALL';
+      els.historyRepFilter.innerHTML = [
+        '<option value="ALL">جميع المندوبين</option>',
+        ...Array.from(repNames).map(
+          (name) => `<option value="${escapeHTML(name)}" ${selectedRep === name ? 'selected' : ''}>👤 ${escapeHTML(name)}</option>`
+        )
+      ].join('');
+
+      const filtered = selectedRep === 'ALL'
+        ? state.sentOrders
+        : state.sentOrders.filter((o) => o.repName === selectedRep);
+
+      els.historyCountLabel.textContent = `${filtered.length} طلبية`;
+
+      if (filtered.length === 0) {
+        els.historyOrdersList.innerHTML = `
+          <div class="py-10 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50 space-y-1">
+            <p class="text-sm font-bold text-slate-700">لا توجد طلبيات محفوظة لهذا المندوب</p>
+            <p class="text-xs text-slate-500">عند إرسال أي طلبية عبر واتساب سيتم حفظها تلقائياً هنا.</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.historyOrdersList.innerHTML = filtered
+        .map((ord) => {
+          const itemsList = Array.isArray(ord.items) ? ord.items : [];
+          const missingCount = itemsList.filter((it) => it.isMissing).length;
+
+          const itemsPreview = itemsList.length > 0
+            ? itemsList
+                .map((it, itemIdx) => {
+                  const isMissing = Boolean(it.isMissing);
+                  return `
+                    <button
+                      type="button"
+                      data-toggle-missing-order="${escapeHTML(ord.id)}"
+                      data-toggle-missing-idx="${itemIdx}"
+                      title="اضغط لتحديد أو إلغاء تحديد الصنف كـ (لم يأتِ)"
+                      class="toggle-missing-item-btn w-full text-right flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border transition cursor-pointer ${
+                        isMissing
+                          ? 'bg-red-100/90 border-red-400 text-[#9E0B23] font-extrabold'
+                          : 'bg-slate-50/70 hover:bg-slate-100 border-transparent text-slate-700'
+                      }"
+                    >
+                      <span>
+                        ${isMissing ? '❌' : '•'} ${escapeHTML(it.name)} — <b>${formatNum(it.qty)}</b> ${escapeHTML(it.unit || 'صندوق')}
+                      </span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full font-extrabold shrink-0 ${
+                        isMissing
+                          ? 'bg-[#C8102E] text-white'
+                          : 'bg-white text-slate-400 border border-slate-200'
+                      }">
+                        ${isMissing ? 'لم يأتِ' : 'تحديد كنقص'}
+                      </span>
+                    </button>
+                  `;
+                })
+                .join('')
+            : `<div class="p-2">${escapeHTML(ord.message || '')}</div>`;
+
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-extrabold text-[#C8102E]">👤 ${escapeHTML(ord.repName || 'مندوب')}</span>
+                  <span class="text-xs text-slate-500">(${itemsList.length} أصناف)</span>
+                  ${missingCount > 0 ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-[#C8102E] border border-red-300">نواقص: ${missingCount}</span>` : ''}
+                </div>
+                <span class="text-[11px] font-mono text-slate-600 bg-white px-2.5 py-0.5 rounded-lg border border-slate-200">
+                  ${escapeHTML(ord.dateLabel || '')} ${escapeHTML(ord.timeLabel || '')}
+                </span>
+              </div>
+
+              <p class="text-[11px] text-slate-500">اضغط على أي صنف لم يأتِ به المندوب لتعليمه باللون الأحمر:</p>
+
+              <div class="text-xs leading-relaxed bg-white p-2 rounded-lg border border-slate-200/80 space-y-1.5">
+                ${itemsPreview}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <button
+                  type="button"
+                  data-del-order-id="${escapeHTML(ord.id)}"
+                  class="del-hist-btn px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#C8102E] hover:bg-red-50 transition"
+                >
+                  🗑 حذف
+                </button>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    data-wa-missing-id="${escapeHTML(ord.id)}"
+                    ${missingCount === 0 ? 'disabled' : ''}
+                    class="wa-missing-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:pointer-events-none text-white transition shadow-2xs"
+                  >
+                    📲 واتساب بالنواقص (${missingCount})
+                  </button>
+
+                  <button
+                    type="button"
+                    data-reopen-missing-id="${escapeHTML(ord.id)}"
+                    ${missingCount === 0 ? 'disabled' : ''}
+                    class="reopen-missing-btn px-3 py-1.5 rounded-lg text-xs font-extrabold bg-amber-600 hover:bg-amber-700 disabled:opacity-40 disabled:pointer-events-none text-white transition"
+                  >
+                    🔄 طلب النواقص (${missingCount})
+                  </button>
+
+                  <button
+                    type="button"
+                    data-copy-order-id="${escapeHTML(ord.id)}"
+                    class="copy-hist-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#111827] hover:bg-[#1F2937] text-white transition"
+                  >
+                    📋 نسخ الرسالة
+                  </button>
+
+                  <button
+                    type="button"
+                    data-reopen-order-id="${escapeHTML(ord.id)}"
+                    class="reopen-hist-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#C8102E] hover:bg-[#9E0B23] text-white transition"
+                  >
+                    🛒 تحميل الكل
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
     }
 
     function renderRepsModalList() {
@@ -1226,6 +1588,7 @@
       saveLocalData(false);
       syncRepsUI();
       renderRepsModalList();
+      renderWhatsappMessages();
       els.addRepForm.reset();
 
       if (state.isConnectedToFirebase && state.dbInstance) {
@@ -1321,6 +1684,59 @@
       showToast('تمت إضافة المنتج وربطه بالمندوب بنجاح', 'success');
     }
 
+    async function toggleHistoryItemMissing(orderId, itemIndex) {
+      const ord = state.sentOrders.find((o) => o.id === orderId);
+      if (!ord || !Array.isArray(ord.items) || !ord.items[itemIndex]) return;
+
+      ord.items[itemIndex].isMissing = !ord.items[itemIndex].isMissing;
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.SENT_ORDERS, JSON.stringify(state.sentOrders.slice(0, 200)));
+      } catch (e) {
+        console.error(e);
+      }
+
+      renderHistoryModal();
+
+      if (state.isConnectedToFirebase && state.dbInstance) {
+        try {
+          await updateDoc(doc(state.dbInstance, 'sent_orders', orderId), {
+            items: ord.items
+          });
+        } catch (err) {
+          console.error('تعذر تحديث حالة الصنف الناقص في Firestore:', err);
+        }
+      }
+    }
+
+    function sendMissingItemsWhatsapp(orderId) {
+      const ord = state.sentOrders.find((o) => o.id === orderId);
+      if (!ord || !Array.isArray(ord.items)) return;
+
+      const missingItems = ord.items.filter((it) => it.isMissing);
+      if (missingItems.length === 0) {
+        showToast('حدد الأصناف التي لم تأتِ أولاً', 'info');
+        return;
+      }
+
+      const lines = [
+        '⚠️ *متابعة نواقص طلبية - Stop&Shop*',
+        `👤 المندوب: ${ord.repName || 'مندوب'}`,
+        `📅 تاريخ الطلبية السابقة: ${ord.dateLabel || ''}`,
+        '',
+        'الأصناف التالية لم تصل في الطلبية السابقة:',
+        ...missingItems.map((it, idx) => `${idx + 1}. *${it.name}* — الكمية: *${formatNum(it.qty)} ${it.unit || 'صندوق'}*`),
+        '',
+        'يرجى تأمينها وإرسالها في أقرب وقت، شكراً لكم.'
+      ];
+
+      const messageText = lines.join('\n');
+      const encodedText = encodeURIComponent(messageText);
+      const rawPhone = String(ord.phone || getRepPhoneByName(ord.repName) || '').replace(/\D/g, '');
+      const waUrl = rawPhone ? `https://wa.me/${rawPhone}?text=${encodedText}` : `https://wa.me/?text=${encodedText}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    }
+
     function bindEvents() {
       els.productsGrid.addEventListener('click', (e) => {
         const unitBtn = e.target.closest('.card-unit-toggle-btn');
@@ -1380,13 +1796,13 @@
         const box = e.target.closest('.box-qty-input');
         if (box) {
           const item = state.cart.find((i) => i.id === box.getAttribute('data-box-id'));
-          if (item) { item.boxQty = box.value.trim(); saveLocalData(true); updateWhatsappMessage(); }
+          if (item) { item.boxQty = box.value.trim(); saveLocalData(true); renderWhatsappMessages(); }
           return;
         }
         const note = e.target.closest('.note-input');
         if (note) {
           const item = state.cart.find((i) => i.id === note.getAttribute('data-note-id'));
-          if (item) { item.note = note.value; saveLocalData(true); updateWhatsappMessage(); }
+          if (item) { item.note = note.value; saveLocalData(true); renderWhatsappMessages(); }
         }
       });
 
@@ -1402,9 +1818,22 @@
           if (item) {
             item.unit = normalizeUnit(unitSel.value);
             saveLocalData(true);
-            updateWhatsappMessage();
+            renderCart();
             applyFiltersAndRender();
           }
+        }
+      });
+
+      // أزرار إرسال ونسخ رسائل واتساب لكل مندوب على حدة
+      els.whatsappMessagesContainer.addEventListener('click', (e) => {
+        const sendBtn = e.target.closest('.send-rep-wa-btn');
+        if (sendBtn) {
+          sendRepWhatsappByKey(sendBtn.getAttribute('data-send-rep-key'));
+          return;
+        }
+        const copyBtn = e.target.closest('.copy-rep-wa-btn');
+        if (copyBtn) {
+          copyRepWhatsappByKey(copyBtn.getAttribute('data-copy-rep-key'));
         }
       });
 
@@ -1431,8 +1860,14 @@
           state.searchQuery = els.searchInput.value;
           applyFiltersAndRender();
           if (state.filteredProducts.length > 0) {
-            addProductToCart(state.filteredProducts[0]);
-            els.searchInput.select();
+            const addedProd = state.filteredProducts[0];
+            addProductToCart(addedProd);
+            state.searchQuery = '';
+            state.displayLimit = PAGE_SIZE;
+            els.searchInput.value = '';
+            applyFiltersAndRender();
+            els.searchInput.focus();
+            showToast(`تمت إضافة: ${addedProd.name}`, 'success');
           }
         }
       });
@@ -1453,20 +1888,21 @@
         state.activeSupplier = e.target.value;
         localStorage.setItem(STORAGE_KEYS.SUPPLIER_NAME, state.activeSupplier);
         pushLiveOrderToCloud();
-        updateWhatsappMessage();
+        renderWhatsappMessages();
       });
 
       els.supplierPhoneInput.addEventListener('input', (e) => {
         state.supplierPhone = e.target.value;
         localStorage.setItem(STORAGE_KEYS.SUPPLIER_PHONE, state.supplierPhone);
         pushLiveOrderToCloud();
+        renderWhatsappMessages();
       });
 
       els.orderGeneralNoteInput.addEventListener('input', (e) => {
         state.orderGeneralNote = e.target.value;
         localStorage.setItem(STORAGE_KEYS.ORDER_NOTE, state.orderGeneralNote);
         pushLiveOrderToCloud();
-        updateWhatsappMessage();
+        renderWhatsappMessages();
       });
 
       els.clearCartBtn.addEventListener('click', () => {
@@ -1479,8 +1915,118 @@
         showToast('تم تفريغ القائمة', 'info');
       });
 
-      els.sendWhatsappBtn.addEventListener('click', sendViaWhatsapp);
-      els.copyMessageBtn.addEventListener('click', copyWhatsappMessage);
+      // نافذة سجل الطلبيات
+      els.openHistoryModalBtn.addEventListener('click', async () => {
+        await loadSentOrdersHistory();
+        renderHistoryModal();
+        els.historyModal.classList.remove('hidden');
+      });
+      els.closeHistoryModalBtn.addEventListener('click', () => els.historyModal.classList.add('hidden'));
+      els.historyRepFilter.addEventListener('change', renderHistoryModal);
+
+      els.historyOrdersList.addEventListener('click', async (e) => {
+        const missingToggleBtn = e.target.closest('.toggle-missing-item-btn');
+        if (missingToggleBtn) {
+          const orderId = missingToggleBtn.getAttribute('data-toggle-missing-order');
+          const itemIdx = Number(missingToggleBtn.getAttribute('data-toggle-missing-idx'));
+          await toggleHistoryItemMissing(orderId, itemIdx);
+          return;
+        }
+
+        const waMissingBtn = e.target.closest('.wa-missing-btn');
+        if (waMissingBtn) {
+          sendMissingItemsWhatsapp(waMissingBtn.getAttribute('data-wa-missing-id'));
+          return;
+        }
+
+        const reopenMissingBtn = e.target.closest('.reopen-missing-btn');
+        if (reopenMissingBtn) {
+          const ord = state.sentOrders.find((o) => o.id === reopenMissingBtn.getAttribute('data-reopen-missing-id'));
+          if (ord && Array.isArray(ord.items)) {
+            const missingOnly = ord.items.filter((i) => i.isMissing);
+            if (missingOnly.length === 0) return;
+
+            state.cart = missingOnly.map((i) => {
+              const copy = { ...i, unit: normalizeUnit(i.unit) };
+              delete copy.isMissing;
+              return copy;
+            });
+
+            if (ord.repName) {
+              selectActiveRep(ord.repName);
+            }
+            if (ord.phone) {
+              state.supplierPhone = ord.phone;
+              els.supplierPhoneInput.value = ord.phone;
+              localStorage.setItem(STORAGE_KEYS.SUPPLIER_PHONE, ord.phone);
+            }
+
+            saveLocalData(true);
+            syncRepsUI();
+            renderCart();
+            applyFiltersAndRender();
+            els.historyModal.classList.add('hidden');
+            showToast(`تم تحميل ${missingOnly.length} أصناف ناقصة للمندوب "${ord.repName}"`, 'success');
+          }
+          return;
+        }
+
+        const delBtn = e.target.closest('.del-hist-btn');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-order-id');
+          state.sentOrders = state.sentOrders.filter((o) => o.id !== id);
+          localStorage.setItem(STORAGE_KEYS.SENT_ORDERS, JSON.stringify(state.sentOrders));
+          renderHistoryModal();
+          if (state.isConnectedToFirebase && state.dbInstance && id) {
+            try {
+              await deleteDoc(doc(state.dbInstance, 'sent_orders', id));
+            } catch (err) { console.error(err); }
+          }
+          showToast('تم حذف الطلبية من السجل', 'info');
+          return;
+        }
+
+        const copyBtn = e.target.closest('.copy-hist-btn');
+        if (copyBtn) {
+          const ord = state.sentOrders.find((o) => o.id === copyBtn.getAttribute('data-copy-order-id'));
+          if (ord && ord.message) {
+            const temp = document.createElement('textarea');
+            temp.value = ord.message;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('تم نسخ رسالة الطلبية السابقة', 'success');
+          }
+          return;
+        }
+
+        const reopenBtn = e.target.closest('.reopen-hist-btn');
+        if (reopenBtn) {
+          const ord = state.sentOrders.find((o) => o.id === reopenBtn.getAttribute('data-reopen-order-id'));
+          if (ord && Array.isArray(ord.items)) {
+            state.cart = ord.items.map((i) => {
+              const copy = { ...i, unit: normalizeUnit(i.unit) };
+              delete copy.isMissing;
+              return copy;
+            });
+            if (ord.repName) {
+              selectActiveRep(ord.repName);
+            }
+            if (ord.phone) {
+              state.supplierPhone = ord.phone;
+              els.supplierPhoneInput.value = ord.phone;
+              localStorage.setItem(STORAGE_KEYS.SUPPLIER_PHONE, ord.phone);
+            }
+            saveLocalData(true);
+            syncRepsUI();
+            renderCart();
+            applyFiltersAndRender();
+            els.historyModal.classList.add('hidden');
+            showToast(`تم تحميل طلبية "${ord.repName}" في السلة`, 'success');
+          }
+        }
+      });
 
       els.openRepsModalBtn.addEventListener('click', () => {
         renderRepsModalList();
@@ -1496,6 +2042,7 @@
         saveLocalData(false);
         syncRepsUI();
         renderRepsModalList();
+        renderWhatsappMessages();
       });
 
       els.closeAssignRepBtn.addEventListener('click', () => els.assignRepModal.classList.add('hidden'));
@@ -1528,6 +2075,14 @@
         localStorage.removeItem(STORAGE_KEYS.FB_CONFIG);
         els.firebaseModal.classList.add('hidden');
         await initFirebaseAndLoadProducts(null);
+      });
+    }
+
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.error('فشل تسجيل Service Worker:', err);
+        });
       });
     }
 
